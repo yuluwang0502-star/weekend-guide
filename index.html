@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>周末去哪 · 城市探索指南</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 轻快、像朋友递过来的一张周末车票，信息直给
+   IDEA: 城市地铁卡 + 打卡护照：推荐像车票，打卡像盖章
+   PICTURE: 首屏即工具——左侧偏好/天气，右侧实时排序的活动票根
+   COLOUR and TYPE: 晴天黄做主场，墨黑文字，珊瑚红点睛，雨天蓝表示天气；Noto Sans SC 900/500
+   LAYOUT: 顶部黄带(标题+城市+导航)，下方两栏，600px 以下堆叠 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121214);--ink:light-dark(#17171c,#f3f1ea);--mute:light-dark(#5d5d66,#a9a7a0);
+--sun:light-dark(#ffd84d,#2a2510);--sunInk:light-dark(#17171c,#ffd84d);
+--card:light-dark(#ffffff,#1b1b1f);--line:light-dark(#e6e3da,#2e2e33);--soft:light-dark(#f6f4ee,#1f1f23);
+--hot:#ff4f2e;--rain:light-dark(#2a6df4,#6f9bff);--ok:light-dark(#0f8a4f,#4cd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{background:var(--sun);color:var(--sunInk);border-bottom:2px solid var(--ink)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding-top:18px}
+.logo{font-weight:900;font-size:clamp(28px,4vw,44px);line-height:1.05;letter-spacing:-.5px;margin:0}
+.logo small{display:block;font-size:15px;font-weight:500;letter-spacing:0;color:var(--ink);opacity:.75;margin-top:4px}
+.city{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:700}
+select,input[type=text],input[type=date],textarea,input[type=number]{background:var(--card);border:2px solid var(--ink);border-radius:10px;min-height:44px;padding:8px 12px;font-size:16px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:16px 0 0}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:700;padding:10px 16px;border:2px solid var(--ink);border-bottom:0;border-radius:12px 12px 0 0;background:transparent}
+nav a[aria-current=true]{background:var(--bg)}
+nav a span{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--hot);color:#fff;font-size:13px;text-align:center}
+main{padding:28px 0 60px}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{border:2px solid var(--ink);border-radius:16px;padding:18px;background:var(--card)}
+@media(min-width:901px){.panel.sticky{position:sticky;top:16px}}
+h2{font-size:24px;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+h3{font-size:17px;margin:18px 0 8px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.wx{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wxd{border:2px solid var(--line);border-radius:12px;padding:10px;text-align:left;background:var(--soft);min-height:44px}
+.wxd[aria-pressed=true]{border-color:var(--ink);background:var(--sun);color:var(--sunInk)}
+.wxd b{display:block;font-size:15px}.wxd .t{font-size:24px;font-weight:900}
+.wxd .c{font-size:14px}.rainy .c{color:var(--rain);font-weight:700}
+.wxd[aria-pressed=true] .c{color:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--ink);background:transparent;border-radius:99px;padding:6px 14px;min-height:40px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+input[type=range]{width:100%;accent-color:var(--hot);height:32px}
+.step{display:flex;align-items:center;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.step button{width:44px;height:44px;border:0;background:var(--soft);font-size:20px;font-weight:700}
+.step output{width:52px;text-align:center;font-weight:900}
+.big{font-weight:900;font-size:22px;white-space:nowrap}
+.btn{border:2px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;min-height:44px;padding:8px 16px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.btn.sm{min-height:38px;padding:4px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:default}
+.listhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px;margin-bottom:14px}
+.verdict{font-size:clamp(22px,3vw,32px);font-weight:900;line-height:1.15;margin:0;text-wrap:balance}
+.ticket{display:grid;grid-template-columns:96px minmax(0,1fr) auto;border:2px solid var(--ink);border-radius:16px;background:var(--card);margin-bottom:14px;overflow:hidden;transition:transform .15s}
+.ticket:hover{transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){.ticket{transition:none}.ticket:hover{transform:none}}
+.stub{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 6px;border-right:2px dashed var(--ink);background:var(--soft)}
+.stub .s{font-size:30px;font-weight:900;line-height:1}
+.stub .l{font-size:13px;color:var(--mute)}
+.stub.hi{background:var(--sun);color:var(--sunInk)}.stub.hi .l{color:inherit}
+.body{padding:14px 16px}
+.body h4{margin:0 0 4px;font-size:18px;line-height:1.3}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--mute);font-size:14px}
+.meta b{color:var(--ink);white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;border:1.5px solid currentColor;white-space:nowrap}
+.tag i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.why{margin:8px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.why li{font-size:13px;padding:2px 8px;border-radius:6px;background:var(--soft)}
+.why li.good{color:var(--ok)}.why li.bad{color:var(--hot)}
+.acts{display:flex;flex-direction:column;gap:8px;padding:14px;justify-content:center}
+@media(max-width:600px){.ticket{grid-template-columns:72px minmax(0,1fr)}.acts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;border-top:2px dashed var(--line);padding:10px 14px}.stub .s{font-size:24px}}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:32px;text-align:center;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+.card{border:2px solid var(--ink);border-radius:16px;padding:16px;background:var(--card);display:flex;flex-direction:column;gap:8px}
+.card h4{margin:0;font-size:17px;line-height:1.3}
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;border:1.5px solid var(--ink)}
+.bar>i{display:block;height:100%;background:var(--hot)}
+.avs{display:flex}.avs span{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);margin-left:-8px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+.avs span:first-child{margin-left:0}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px}
+.stamp{aspect-ratio:1;border-radius:50%;border:3px dashed var(--line);display:grid;place-items:center;text-align:center;padding:12px;color:var(--mute);font-size:14px}
+.stamp.on{border:3px solid var(--hot);color:var(--hot);transform:rotate(-8deg);background:color-mix(in srgb,var(--hot) 8%,transparent)}
+.stamp b{display:block;font-size:22px;font-weight:900}
+.log{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.log img,.log .ph{width:72px;height:72px;border-radius:12px;object-fit:cover;background:var(--soft);display:grid;place-items:center;font-size:12px;color:var(--mute)}
+.stars{color:var(--hot);letter-spacing:2px}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
+.tl .tm{font-weight:900;font-size:18px;white-space:nowrap}
+.sum{display:flex;flex-wrap:wrap;gap:10px 28px;padding:16px;border-radius:16px;background:var(--sun);color:var(--sunInk);border:2px solid var(--ink);margin-bottom:18px}
+.sum div{display:flex;flex-direction:column}.sum small{font-size:13px}
+dialog{border:2px solid var(--ink);border-radius:18px;padding:0;max-width:min(560px,94vw);width:100%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+.dlg{padding:20px;display:flex;flex-direction:column;gap:12px}
+.dlg label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:15px}
+.dlg textarea{min-height:110px;resize:vertical}
+.dlg .foot{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.rate button{border:0;background:none;font-size:28px;color:var(--line);width:40px;height:44px}
+.rate button.on{color:var(--hot)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+.note{font-size:13px;color:var(--mute)}
+.hidden{display:none!important}
+.ill{display:block;width:100%;height:auto;max-height:120px;margin:-6px 0 10px}
+footer{border-top:2px solid var(--ink);padding:22px 0;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <h1 class="logo">周末去哪<small>按天气、预算和人数，帮你把周末排明白</small></h1>
+   <label class="city">城市
+    <select id="city"><option>上海</option><option>北京</option><option>杭州</option></select>
+   </label>
+  </div>
+  <nav id="nav" aria-label="主导航">
+   <a href="#discover">发现</a><a href="#plan">我的周末<span id="nPlan">0</span></a><a href="#team">组队</a><a href="#passport">打卡护照</a><a href="#guides">攻略</a>
+  </nav>
+ </div>
+</header>
+
+<main class="wrap">
+ <!-- 发现 -->
+ <section id="v-discover" class="grid">
+  <aside class="panel sticky">
+   <h2>这个周末</h2>
+   <p class="sub">天气为示例预报，点选日期切换</p>
+   <div class="wx" id="wx"></div>
+   <h3>预算（每人）</h3>
+   <div class="row"><input type="range" id="budget" min="0" max="500" step="10" aria-label="每人预算"><span class="big" id="budgetV"></span></div>
+   <h3>几个人去</h3>
+   <div class="row"><div class="step"><button id="pm" aria-label="减少人数">−</button><output id="ppl">2</output><button id="pp" aria-label="增加人数">+</button></div><span class="note" id="pplHint"></span></div>
+   <h3>想玩什么</h3>
+   <div class="chips" id="ints"></div>
+   <h3>其他</h3>
+   <div class="chips">
+    <button class="chip" id="fFree" aria-pressed="false">只看免费</button>
+    <button class="chip" id="fNear" aria-pressed="false">地铁可达</button>
+   </div>
+  </aside>
+  <div>
+   <div class="listhead">
+    <p class="verdict" id="verdict"></p>
+    <label class="row note">排序 <select id="sort"><option value="score">最匹配</option><option value="price">最便宜</option></select></label>
+   </div>
+   <div id="list"></div>
+   <p class="note">活动为示例数据，用于演示推荐逻辑。</p>
+  </div>
+ </section>
+
+ <!-- 我的周末 -->
+ <section id="v-plan" class="hidden">
+  <div class="listhead"><div><h2>我的周末行程</h2><p class="sub">从「发现」加入活动，自动按日期和开始时间排好</p></div>
+   <button class="btn ghost" id="copyPlan">复制行程文本</button></div>
+  <div class="sum" id="planSum"></div>
+  <div class="plan" id="planDays"></div>
+ </section>
+
+ <!-- 组队 -->
+ <section id="v-team" class="hidden">
+  <div class="listhead"><div><h2>组队出发</h2><p class="sub">一个人不想去？找同校搭子，费用 AA 自动算好</p></div>
+   <button class="btn hot" id="newTeam">发起组队</button></div>
+  <div class="chips" id="teamFilter" style="margin-bottom:16px"></div>
+  <div class="cards" id="teams"></div>
+ </section>
+
+ <!-- 打卡护照 -->
+ <section id="v-passport" class="hidden">
+  <div class="listhead"><div><h2>城市打卡护照</h2><p class="sub">每类活动集一个章，集齐解锁「周末探索家」</p></div>
+   <button class="btn hot" id="newCheck">记一次打卡</button></div>
+  <div class="sum" id="passSum"></div>
+  <div class="stamps" id="stamps"></div>
+  <h3 style="margin-top:28px">打卡记录</h3>
+  <div id="logs"></div>
+ </section>
+
+ <!-- 攻略 -->
+ <section id="v-guides" class="hidden">
+  <div class="listhead"><div><h2>同学们的周末攻略</h2><p class="sub">真实花费 + 避坑提示，可一键把攻略里的活动加入行程</p></div>
+   <button class="btn hot" id="newGuide">写攻略</button></div>
+  <div class="row" style="margin-bottom:16px"><input type="text" id="gq" placeholder="搜索攻略，如：雨天、免费、徒步" style="flex:1"></div>
+  <div class="cards" id="guides"></div>
+ </section>
+</main>
+<footer><div class="wrap">周末去哪 · 产品雏形。数据保存在你的浏览器本地；活动、组队与攻略为示例内容。</div></footer>
+
+<dialog id="dlg"><form class="dlg" id="dlgForm" method="dialog"></form></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const CATS={展览:'#7a4cf4',市集:'#e07a00',演出:'#e0325c',徒步:'#0f8a4f',手作:'#b5527a',运动:'#2a6df4',美食:'#c4452a'};
+const DAYS={sat:'周六',sun:'周日'};
+const WX={上海:{sat:{t:'14°/20°',c:'小雨',rain:true},sun:{t:'12°/19°',c:'晴',rain:false}},
+ 北京:{sat:{t:'-3°/7°',c:'晴，有风',rain:false},sun:{t:'-4°/5°',c:'多云',rain:false}},
+ 杭州:{sat:{t:'11°/18°',c:'中雨',rain:true},sun:{t:'10°/17°',c:'阴转晴',rain:false}}};
+// [id,city,name,cat,area,price,indoor,days,start,dur(h),groupMin,groupMax,metro,desc,tip]
+const RAW=[
+['sh1','上海','西岸美术馆 · 当代影像展','展览','徐汇滨江',80,1,'sat sun','10:00',2.5,1,6,1,'馆内以影像与装置为主，适合拍照，出馆就是滨江步道。','学生证半价 40 元，周日上午人最少。'],
+['sh2','上海','安福路周末创意市集','市集','徐汇·安福路',0,0,'sat sun','11:00',3,1,8,1,'独立设计、古着、手冲咖啡摊位约 40 个。','下雨会移入室内广场，摊位减半。'],
+['sh3','上海','Livehouse 独立乐队专场','演出','静安·育音堂',120,1,'sat','20:00',2.5,1,5,1,'三支本地独立乐队，站票。','提前 1 小时排队能站到前排。'],
+['sh4','上海','佘山森林公园轻徒步','徒步','松江·佘山',30,0,'sat sun','09:00',5,2,10,1,'全程约 8 公里，爬升 200 米，新手友好。','9 号线佘山站出发，带够水。'],
+['sh5','上海','陶艺拉坯体验课','手作','黄浦·田子坊',168,1,'sat sun','14:00',2,1,4,1,'老师一对多教学，作品烧制后可邮寄。','两人同行常有 9 折。'],
+['sh6','上海','黄浦江骑行 · 徐汇段','运动','徐汇滨江',15,0,'sat sun','15:30',2,1,12,1,'共享单车沿江 11 公里，看日落。','日落前 1 小时出发最好。'],
+['sh7','上海','上海博物馆东馆','展览','浦东·世纪大道',0,1,'sat sun','09:30',3,1,10,1,'免费常设展，需提前一天预约。','周末名额紧，前一晚 20 点放票。'],
+['sh8','上海','剧本杀 · 民国悬疑本','演出','杨浦·五角场',98,1,'sat sun','13:00',4,5,7,1,'6 人本，适合班级小团体。','凑满 6 人才能开，适合组队。'],
+['sh9','上海','定海桥 · 老社区美食散步','美食','杨浦·定海桥',60,0,'sun','16:00',2.5,2,6,0,'生煎、葱油饼和本帮小馆，边走边吃。','公交为主，地铁需步行 20 分钟。'],
+['sh10','上海','室内攀岩入门','运动','长宁·中山公园',99,1,'sat sun','15:00',2,1,6,1,'含装备和 20 分钟教练指导。','穿运动裤，指甲剪短。'],
+['sh11','上海','M50 艺术园区开放工作室','展览','普陀·莫干山路',0,1,'sat','11:00',2,1,8,1,'几十家画廊和工作室，免费参观。','苏州河边可以接着散步。'],
+['sh12','上海','脱口秀开放麦','演出','黄浦·人民广场',60,1,'sat sun','19:30',1.5,1,6,1,'新人和熟脸轮番上场，笑点密集。','开放麦质量随机，图个热闹。'],
+['bj1','北京','798 艺术区周末展','展览','朝阳·798',0,1,'sat sun','10:30',3,1,8,1,'多数画廊免费，部分大展需购票。','14 号线将台站，步行 15 分钟。'],
+['bj2','北京','香山 · 冬季轻徒步','徒步','海淀·香山',10,0,'sat sun','08:30',4,2,10,1,'冬季人少，登顶可看西山。','早上冷，带帽子手套。'],
+['bj3','北京','鼓楼胡同市集','市集','东城·鼓楼',0,0,'sun','11:00',3,1,8,1,'手作、二手书和北京小吃。','风大时摊位可能提前收。'],
+['bj4','北京','国家大剧院 · 学生专场','演出','西城·天安门西',80,1,'sat','19:30',2.5,1,6,1,'学生票 80 元，需持学生证。','开演前 2 周放票。'],
+['bj5','北京','后海冰场滑冰','运动','西城·后海',60,0,'sat sun','13:00',2,1,10,1,'冰面开放视天气而定。','可租冰刀，人多时排队较久。'],
+['bj6','北京','簋街夜宵团','美食','东城·簋街',90,1,'sat sun','19:00',2,3,8,1,'小龙虾和烤串，适合多人分餐。','4 人以上人均更划算。'],
+['hz1','杭州','西湖 · 宝石山徒步','徒步','西湖区',0,0,'sat sun','09:00',3.5,1,10,1,'从北山街上山，可俯瞰西湖。','雨后石阶湿滑，注意防滑。'],
+['hz2','杭州','浙江美术馆特展','展览','西湖·南山路',0,1,'sat sun','09:00',2,1,8,0,'免费，建筑本身就值得看。','需公众号预约。'],
+['hz3','杭州','天目里周末市集','市集','西湖·天目里',0,0,'sat sun','12:00',3,1,8,1,'设计感强的小众品牌市集。','雨天部分转入室内。'],
+['hz4','杭州','运河边桌游咖啡馆','手作','拱墅·大兜路',58,1,'sat sun','14:00',3,2,8,0,'上百款桌游，含一杯饮品。','人多可包桌。'],
+['hz5','杭州','小河直街夜游与小吃','美食','拱墅·小河直街',50,0,'sat sun','17:30',2.5,1,8,0,'运河老街夜景和片儿川。','晚上灯亮后最好看。'],
+['hz6','杭州','独立音乐现场','演出','西湖·MAO',100,1,'sat','20:00',2.5,1,6,1,'本地乐队巡演站。','学生凭证可优惠 20 元。']];
+const ACT=RAW.map(r=>({id:r[0],city:r[1],name:r[2],cat:r[3],area:r[4],price:r[5],indoor:!!r[6],days:r[7].split(' '),start:r[8],dur:r[9],gmin:r[10],gmax:r[11],metro:!!r[12],desc:r[13],tip:r[14]}));
+const byId=id=>ACT.find(a=>a.id===id);
+
+const SEED={
+ city:'上海',day:'sat',budget:150,ppl:2,ints:['展览','市集','徒步'],free:false,near:false,sort:'score',
+ plan:[{id:'sh7',day:'sat'}],
+ teams:[
+  {id:'t1',act:'sh8',day:'sat',host:'小林 · 同济',need:6,joined:['小林','阿杰','Momo','七七'],note:'差 2 人开本，新手友好'},
+  {id:'t2',act:'sh4',day:'sun',host:'Kevin · 复旦',need:8,joined:['Kevin','树','橙子'],note:'9:00 佘山站 1 号口集合'},
+  {id:'t3',act:'bj2',day:'sat',host:'糖糖 · 北师大',need:6,joined:['糖糖','老周'],note:'登完去吃铜锅'},
+  {id:'t4',act:'hz4',day:'sun',host:'Yuki · 浙大',need:6,joined:['Yuki','阿木','小鱼','豆豆'],note:'阿瓦隆爱好者优先'},
+  {id:'t5',act:'sh3',day:'sat',host:'阿哲 · 上大',need:4,joined:['阿哲'],note:'一起冲前排'}],
+ checks:[{act:'sh2',date:'2026-11-22',rate:4,note:'买到一件很好看的古着外套，咖啡一般。',img:''}],
+ guides:[
+  {id:'g1',title:'雨天也不亏：上海室内一日线，人均 120',author:'Momo · 华师大',city:'上海',acts:['sh7','sh10','sh12'],cost:120,likes:86,body:'上午东馆看展（免费，记得提前约），午饭在世纪大道附近解决，下午去攀岩出汗，晚上人民广场开放麦收尾。全程地铁，鞋不会湿。'},
+  {id:'g2',title:'零元周末：市集 + 滨江骑行看日落',author:'阿杰 · 同济',city:'上海',acts:['sh2','sh6'],cost:15,likes:54,body:'中午逛安福路市集，只看不买就是 0 元。三点半骑车往滨江，日落时刚好到龙美术馆附近。只花了单车钱。'},
+  {id:'g3',title:'北京冬天第一爬：香山避坑指南',author:'糖糖 · 北师大',city:'北京',acts:['bj2','bj6'],cost:110,likes:41,body:'冬天香山人少，但早上真的冷。北门进人少，下山后打车去簋街吃夜宵，4 个人分摊很划算。'},
+  {id:'g4',title:'杭州雨天：美术馆 + 桌游泡一下午',author:'Yuki · 浙大',city:'杭州',acts:['hz2','hz4'],cost:58,likes:33,body:'雨天别去爬山。南山路美术馆免费，看完打车去大兜路桌游，晚上雨停了顺路去小河直街。'}],
+ liked:[]
+};
+let S;
+try{S=Object.assign(structuredClone(SEED),JSON.parse(localStorage.getItem('wkd')||'{}'))}catch(e){S=structuredClone(SEED)}
+const save=()=>{try{localStorage.setItem('wkd',JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yuan=n=>n===0?'免费':'¥'+n;
+const tag=c=>`<span class="tag" style="color:${CATS[c]}"><i></i>${esc(c)}</span>`;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)};
+const AVC=['#ff4f2e','#2a6df4','#0f8a4f','#7a4cf4','#e07a00','#b5527a'];
+
+/* ---------- 推荐打分 ---------- */
+function score(a){
+ const w=WX[S.city][S.day];let s=50;const why=[];
+ if(!a.days.includes(S.day))return null;
+ if(S.ints.includes(a.cat)){s+=22;why.push(['good','你想玩'+a.cat])}
+ if(a.price<=S.budget){s+=8;if(a.price===0){s+=4;why.push(['good','免费'])}else why.push(['good','在预算内'])}
+ else{s-=30;why.push(['bad','超预算 ¥'+(a.price-S.budget)])}
+ if(w.rain){if(a.indoor){s+=12;why.push(['good','室内不怕雨'])}else{s-=28;why.push(['bad',DAYS[S.day]+w.c+'，户外'])}}
+ else if(!a.indoor){s+=8;why.push(['good',w.c+'适合户外'])}
+ if(S.ppl>=a.gmin&&S.ppl<=a.gmax){s+=8;if(a.gmin>=3)why.push(['good','适合 '+S.ppl+' 人小团'])}
+ else if(S.ppl<a.gmin){s-=12;why.push(['bad','需 '+a.gmin+' 人起，可去组队'])}
+ else{s-=10;why.push(['bad','人数偏多'])}
+ if(a.metro)s+=3;
+ return {s:Math.max(1,Math.min(99,s)),why};
+}
+
+function renderFilters(){
+ $('#city').value=S.city;
+ $('#wx').innerHTML=Object.keys(DAYS).map(d=>{const w=WX[S.city][d];return `<button class="wxd ${w.rain?'rainy':''}" data-d="${d}" aria-pressed="${S.day===d}"><b>${DAYS[d]}</b><span class="t">${w.t}</span><div class="c">${w.c}</div></button>`}).join('');
+ $('#budget').value=S.budget;$('#budgetV').textContent=S.budget>=500?'不限':'≤ ¥'+S.budget;
+ $('#ppl').textContent=S.ppl;$('#pplHint').textContent=S.ppl===1?'一个人也可以去组队找搭子':S.ppl>=5?'适合剧本杀、聚餐':'';
+ $('#ints').innerHTML=Object.keys(CATS).map(c=>`<button class="chip" data-c="${c}" aria-pressed="${S.ints.includes(c)}">${c}</button>`).join('');
+ $('#fFree').setAttribute('aria-pressed',S.free);$('#fNear').setAttribute('aria-pressed',S.near);$('#sort').value=S.sort;
+}
+function renderList(){
+ const w=WX[S.city][S.day];const budget=S.budget>=500?1e9:S.budget;
+ let rows=ACT.filter(a=>a.city===S.city).map(a=>({a,r:score({...a,price:a.price},budget)})).filter(x=>x.r);
+ if(S.free)rows=rows.filter(x=>x.a.price===0);
+ if(S.near)rows=rows.filter(x=>x.a.metro);
+ rows.sort(S.sort==='price'?(x,y)=>x.a.price-y.a.price:(x,y)=>y.r.s-x.r.s);
+ const top=rows[0];
+ $('#verdict').textContent=rows.length?`${DAYS[S.day]}${w.c}${w.rain?'，优先室内':''}：为你找到 ${rows.length} 个去处${top&&S.sort==='score'?'，首推「'+top.a.name.split(' · ')[0]+'」':''}`:'没有符合条件的活动';
+ $('#list').innerHTML=rows.length?rows.map(({a,r})=>{const inPlan=S.plan.some(p=>p.id===a.id&&p.day===S.day);
+  return `<article class="ticket"><div class="stub ${r.s>=80?'hi':''}"><span class="s">${r.s}</span><span class="l">匹配度</span></div>
+  <div class="body"><div class="row" style="gap:8px;margin-bottom:4px">${tag(a.cat)}<span class="note">${a.indoor?'室内':'户外'}${a.metro?' · 地铁可达':''}</span></div>
+  <h4>${esc(a.name)}</h4><div class="meta"><b>${yuan(a.price)}${a.price?'/人':''}</b><span>${esc(a.area)}</span><span>${a.start} 起 · 约 ${a.dur} 小时</span><span>${a.gmin}–${a.gmax} 人</span></div>
+  <ul class="why">${r.why.map(([k,t])=>`<li class="${k}">${esc(t)}</li>`).join('')}</ul></div>
+  <div class="acts"><button class="btn sm ${inPlan?'ghost':''}" data-add="${a.id}">${inPlan?'已加入':'加入'+DAYS[S.day]}</button><button class="btn sm ghost" data-detail="${a.id}">详情</button><button class="btn sm ghost" data-team="${a.id}">组队</button></div></article>`}).join(''):
+  `<div class="empty">试试调高预算、多选几个兴趣，或取消「只看免费」。</div>`;
+}
+
+/* ---------- 行程 ---------- */
+function renderPlan(){
+ $('#nPlan').textContent=S.plan.length;
+ const items=S.plan.map(p=>({...p,a:byId(p.id)})).filter(x=>x.a);
+ const per=items.reduce((t,x)=>t+x.a.price,0),hrs=items.reduce((t,x)=>t+x.a.dur,0);
+ const rainOut=items.filter(x=>WX[x.a.city][x.day].rain&&!x.a.indoor);
+ $('#planSum').innerHTML=`<div><small>每人花费</small><span class="big">${yuan(per)}</span></div><div><small>${S.ppl} 人合计</small><span class="big">${yuan(per*S.ppl)}</span></div><div><small>活动时长</small><span class="big">${hrs} 小时</span></div><div><small>天气提醒</small><span class="big">${rainOut.length?rainOut.length+' 项户外遇雨':'无风险'}</span></div>`;
+ $('#planDays').innerHTML=Object.keys(DAYS).map(d=>{const list=items.filter(x=>x.day===d).sort((x,y)=>x.a.start.localeCompare(y.a.start));const w=WX[S.city][d];
+  return `<div class="panel"><h2>${DAYS[d]}</h2><p class="sub">${esc(S.city)} · ${w.c} ${w.t}</p>${list.length?`<ol class="tl">${list.map(x=>`<li><span class="tm">${x.a.start}</span><div><b>${esc(x.a.name)}</b><div class="note">${esc(x.a.area)} · ${yuan(x.a.price)}${WX[x.a.city][d].rain&&!x.a.indoor?' · <span style="color:var(--hot)">户外遇雨，建议换到'+(d==='sat'?'周日':'周六')+'</span>':''}</div></div><button class="btn sm ghost" data-rm="${x.id}|${d}" aria-label="移除">移除</button></li>`).join('')}</ol>`:`<div class="empty">还没安排，去「发现」挑一个</div>`}</div>`}).join('');
+}
+
+/* ---------- 组队 ---------- */
+let teamCity='全部';
+function renderTeams(){
+ $('#teamFilter').innerHTML=['全部','上海','北京','杭州'].map(c=>`<button class="chip" data-tc="${c}" aria-pressed="${teamCity===c}">${c}</button>`).join('');
+ const list=S.teams.filter(t=>{const a=byId(t.act);return a&&(teamCity==='全部'||a.city===teamCity)});
+ $('#teams').innerHTML=list.length?list.map(t=>{const a=byId(t.act),n=t.joined.length,full=n>=t.need,mine=t.joined.includes('我');
+  return `<div class="card"><div class="row">${tag(a.cat)}<span class="note">${esc(a.city)} · ${DAYS[t.day]} ${a.start}</span></div><h4>${esc(a.name)}</h4>
+  <div class="note">发起人 ${esc(t.host)}</div><p style="margin:0">${esc(t.note)}</p>
+  <div class="row" style="justify-content:space-between"><div class="avs">${t.joined.slice(0,6).map((p,i)=>`<span style="background:${AVC[i%6]}">${esc(p.slice(0,1))}</span>`).join('')}</div><b>${n}/${t.need} 人</b></div>
+  <div class="bar"><i style="width:${Math.min(100,n/t.need*100)}%"></i></div>
+  <div class="row" style="justify-content:space-between"><span class="note">AA 每人约 <b>${yuan(a.price)}</b></span><button class="btn sm ${mine?'ghost':'hot'}" data-join="${t.id}" ${full&&!mine?'disabled':''}>${mine?'退出':full?'已满员':'加入'}</button></div></div>`}).join(''):`<div class="empty">这个城市还没人发起，做第一个吧</div>`;
+}
+
+/* ---------- 打卡 ---------- */
+function renderPass(){
+ const done=new Set(S.checks.map(c=>byId(c.act)?.cat).filter(Boolean));
+ const cities=new Set(S.checks.map(c=>byId(c.act)?.city).filter(Boolean));
+ const spent=S.checks.reduce((t,c)=>t+(byId(c.act)?.price||0),0);
+ $('#passSum').innerHTML=`<div><small>已打卡</small><span class="big">${S.checks.length} 次</span></div><div><small>集章</small><span class="big">${done.size}/${Object.keys(CATS).length}</span></div><div><small>去过城市</small><span class="big">${cities.size} 座</span></div><div><small>累计花费</small><span class="big">${yuan(spent)}</span></div><div><small>称号</small><span class="big">${done.size>=7?'周末探索家':done.size>=4?'城市漫游者':done.size>=1?'周末新手':'待出发'}</span></div>`;
+ $('#stamps').innerHTML=Object.keys(CATS).map(c=>{const n=S.checks.filter(x=>byId(x.act)?.cat===c).length;return `<div class="stamp ${n?'on':''}" ${n?`style="color:${CATS[c]};border-color:${CATS[c]}"`:''}><div><b>${c}</b>${n?'已盖章 ×'+n:'未解锁'}</div></div>`}).join('');
+ const logs=[...S.checks].sort((x,y)=>y.date.localeCompare(x.date));
+ $('#logs').innerHTML=logs.length?logs.map(c=>{const a=byId(c.act);if(!a)return'';return `<div class="log">${c.img?`<img src="${esc(c.img)}" alt="打卡照片">`:`<div class="ph">无照片</div>`}<div><div class="row" style="gap:8px">${tag(a.cat)}<b>${esc(a.name)}</b></div><div class="note">${esc(c.date)} · ${esc(a.city)} · <span class="stars">${'★'.repeat(c.rate)}${'☆'.repeat(5-c.rate)}</span></div><p style="margin:4px 0 0">${esc(c.note)}</p></div></div>`}).join(''):`<div class="empty">还没有打卡记录</div>`;
+}
+
+/* ---------- 攻略 ---------- */
+function renderGuides(){
+ const q=$('#gq').value.trim().toLowerCase();
+ const list=S.guides.filter(g=>!q||(g.title+g.body+g.city+g.acts.map(i=>byId(i)?.cat||'').join('')).toLowerCase().includes(q)||(q.includes('免费')&&g.cost<=20)||(q.includes('雨')&&g.acts.every(i=>byId(i)?.indoor))).sort((a,b)=>b.likes-a.likes);
+ $('#guides').innerHTML=list.length?list.map(g=>{const liked=S.liked.includes(g.id);return `<div class="card"><div class="note">${esc(g.city)} · ${esc(g.author)}</div><h4>${esc(g.title)}</h4><p style="margin:0">${esc(g.body)}</p>
+  <div class="chips">${g.acts.map(byId).filter(Boolean).map(a=>`<span class="tag" style="color:${CATS[a.cat]}"><i></i>${esc(a.name.split(' · ')[0])}</span>`).join('')}</div>
+  <div class="row" style="justify-content:space-between;margin-top:auto"><span class="note">人均实花 <b>${yuan(g.cost)}</b></span><div class="row" style="gap:6px"><button class="btn sm ghost" data-like="${g.id}" aria-pressed="${liked}">${liked?'已赞':'赞'} ${g.likes}</button><button class="btn sm" data-use="${g.id}">照着玩</button></div></div></div>`}).join(''):`<div class="empty">没搜到，换个关键词，或者写一篇</div>`;
+}
+
+/* ---------- 弹窗 ---------- */
+const dlg=$('#dlg'),form=$('#dlgForm');let onOk=null;
+function openDlg(html,ok){form.innerHTML=html+`<div class="foot"><button class="btn ghost" value="cancel" formnovalidate>取消</button>${ok?'<button class="btn hot" value="ok" id="okBtn">确定</button>':''}</div>`;onOk=ok;dlg.showModal()}
+form.addEventListener('submit',e=>{if(e.submitter&&e.submitter.value==='ok'&&onOk){e.preventDefault();if(onOk()!==false)dlg.close()}});
+const actOpts=(sel,city)=>ACT.filter(a=>!city||a.city===city).map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${esc(a.city+' · '+a.name)}</option>`).join('');
+
+function detail(id){const a=byId(id);openDlg(`<div class="row" style="gap:8px">${tag(a.cat)}<span class="note">${esc(a.city)} · ${esc(a.area)}</span></div><h2>${esc(a.name)}</h2><p style="margin:0">${esc(a.desc)}</p>
+ <div class="meta"><b>${yuan(a.price)}${a.price?'/人':''}</b><span>${a.days.map(d=>DAYS[d]).join('、')} ${a.start} 起</span><span>约 ${a.dur} 小时</span><span>${a.indoor?'室内':'户外'}</span><span>${a.gmin}–${a.gmax} 人</span></div>
+ <p style="margin:0;padding:10px 12px;border-radius:10px;background:var(--soft)"><b>同学提示：</b>${esc(a.tip)}</p>
+ <div class="row"><button type="button" class="btn sm" data-add="${a.id}">加入${DAYS[S.day]}</button><button type="button" class="btn sm ghost" data-team="${a.id}">发起组队</button><button type="button" class="btn sm ghost" data-check="${a.id}">我去过了，打卡</button></div>`)}
+
+function teamDlg(id){openDlg(`<h2>发起组队</h2><label>活动<select id="tAct">${actOpts(id)}</select></label><div class="row"><label style="flex:1">日期<select id="tDay"><option value="sat">周六</option><option value="sun">周日</option></select></label><label style="flex:1">目标人数<input type="number" id="tNeed" min="2" max="12" value="${Math.max(4,byId(id||'sh1').gmin)}"></label></div><label>你的称呼 · 学校<input type="text" id="tHost" maxlength="20" value="我 · 本校" required></label><label>集合说明<input type="text" id="tNote" maxlength="40" placeholder="如：10:00 地铁口集合，AA"></label>`,()=>{
+ const need=Math.max(2,Math.min(12,+$('#tNeed').value||4));
+ S.teams.unshift({id:'t'+Date.now(),act:$('#tAct').value,day:$('#tDay').value,host:$('#tHost').value.trim()||'我',need,joined:['我'],note:$('#tNote').value.trim()||'欢迎加入'});
+ save();teamCity='全部';location.hash='team';render();toast('组队已发起，等搭子加入')})}
+
+function checkDlg(id){let img='',rate=5;openDlg(`<h2>记一次打卡</h2><label>活动<select id="cAct">${actOpts(id)}</select></label><label>日期<input type="date" id="cDate" value="2026-11-29"></label>
+ <div><b>评分</b><div class="rate" id="rate">${[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" class="on" aria-label="${i} 星">★</button>`).join('')}</div></div>
+ <label>一句话感受<textarea id="cNote" maxlength="200" placeholder="值不值得去？有什么坑？"></textarea></label><label>照片（可选）<input type="file" id="cImg" accept="image/*"></label>`,()=>{
+ S.checks.push({act:$('#cAct').value,date:$('#cDate').value||'2026-11-29',rate,note:$('#cNote').value.trim()||'打卡成功',img});save();location.hash='passport';render();toast('盖章成功')});
+ $('#rate').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;rate=+b.dataset.r;[...$('#rate').children].forEach((x,i)=>x.classList.toggle('on',i<rate))};
+ $('#cImg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,240/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.7)};im.src=r.result};r.readAsDataURL(f)};
+}
+
+function guideDlg(){const opts=[...new Set([...S.plan.map(p=>p.id),...S.checks.map(c=>c.act)])];
+ openDlg(`<h2>写攻略</h2><label>标题<input type="text" id="gT" maxlength="40" required placeholder="如：50 块玩一天的滨江路线"></label><label>城市<select id="gC"><option>上海</option><option>北京</option><option>杭州</option></select></label>
+ <div><b>包含的活动</b><p class="note" style="margin:2px 0 6px">来自你的行程和打卡</p><div class="chips" id="gA">${(opts.length?opts:ACT.filter(a=>a.city===S.city).slice(0,6).map(a=>a.id)).map(id=>`<button type="button" class="chip" data-ga="${id}" aria-pressed="false">${esc(byId(id).name.split(' · ')[0])}</button>`).join('')}</div></div>
+ <label>人均实际花费（元）<input type="number" id="gCost" min="0" value="0"></label><label>路线与避坑<textarea id="gB" maxlength="600" required placeholder="怎么走、几点去、哪里踩坑"></textarea></label>`,()=>{
+ const t=$('#gT').value.trim(),b=$('#gB').value.trim();if(!t||!b){toast('标题和内容都要写');return false}
+ const acts=[...document.querySelectorAll('#gA [aria-pressed=true]')].map(x=>x.dataset.ga);
+ S.guides.unshift({id:'g'+Date.now(),title:t,author:'我',city:$('#gC').value,acts,cost:Math.max(0,+$('#gCost').value||0),likes:0,body:b});save();renderGuides();toast('攻略已发布')});
+ $('#gC').value=S.city;$('#gA').onclick=e=>{const c=e.target.closest('[data-ga]');if(c)c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true')};
+}
+
+/* ---------- 路由与事件 ---------- */
+const VIEWS=['discover','plan','team','passport','guides'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'discover';
+ VIEWS.forEach(x=>$('#v-'+x).classList.toggle('hidden',x!==v));
+ document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v))}
+function render(){renderFilters();renderList();renderPlan();renderTeams();renderPass();renderGuides();route()}
+
+function addPlan(id,day){day=day||S.day;const a=byId(id);if(!a.days.includes(day)){toast(a.name.split(' · ')[0]+' '+DAYS[day]+'不开放');return}
+ if(S.plan.some(p=>p.id===id&&p.day===day)){toast('已经在行程里了');return}
+ S.plan.push({id,day});save();renderList();renderPlan();toast('已加入'+DAYS[day]+'行程')}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+ if(d.d){S.day=d.d;save();renderFilters();renderList()}
+ else if(d.c){S.ints=S.ints.includes(d.c)?S.ints.filter(x=>x!==d.c):[...S.ints,d.c];save();renderFilters();renderList()}
+ else if(d.add){addPlan(d.add);if(dlg.open)dlg.close()}
+ else if(d.detail)detail(d.detail);
+ else if(d.team){if(dlg.open)dlg.close();teamDlg(d.team)}
+ else if(d.check){if(dlg.open)dlg.close();checkDlg(d.check)}
+ else if(d.rm){const[id,day]=d.rm.split('|');S.plan=S.plan.filter(p=>!(p.id===id&&p.day===day));save();renderPlan();renderList()}
+ else if(d.tc){teamCity=d.tc;renderTeams()}
+ else if(d.join){const tm=S.teams.find(x=>x.id===d.join);if(tm.joined.includes('我')){tm.joined=tm.joined.filter(x=>x!=='我');toast('已退出')}else{tm.joined.push('我');if(!S.plan.some(p=>p.id===tm.act&&p.day===tm.day))S.plan.push({id:tm.act,day:tm.day});toast('加入成功，已同步到行程')}save();renderTeams();renderPlan()}
+ else if(d.like){const g=S.guides.find(x=>x.id===d.like);if(S.liked.includes(g.id)){S.liked=S.liked.filter(x=>x!==g.id);g.likes--}else{S.liked.push(g.id);g.likes++}save();renderGuides()}
+ else if(d.use){const g=S.guides.find(x=>x.id===d.use);S.city=g.city;let n=0;g.acts.forEach(id=>{const a=byId(id);const day=a.days.includes(S.day)?S.day:a.days[0];if(a&&!S.plan.some(p=>p.id===id&&p.day===day)){S.plan.push({id,day});n++}});save();location.hash='plan';render();toast(n?'已加入 '+n+' 个活动':'这些活动已在行程中')}
+});
+$('#city').onchange=e=>{S.city=e.target.value;save();render()};
+$('#budget').oninput=e=>{S.budget=+e.target.value;save();renderFilters();renderList()};
+$('#pm').onclick=()=>{S.ppl=Math.max(1,S.ppl-1);save();renderFilters();renderList();renderPlan()};
+$('#pp').onclick=()=>{S.ppl=Math.min(12,S.ppl+1);save();renderFilters();renderList();renderPlan()};
+$('#fFree').onclick=()=>{S.free=!S.free;save();renderFilters();renderList()};
+$('#fNear').onclick=()=>{S.near=!S.near;save();renderFilters();renderList()};
+$('#sort').onchange=e=>{S.sort=e.target.value;save();renderList()};
+$('#newTeam').onclick=()=>teamDlg();
+$('#newCheck').onclick=()=>checkDlg();
+$('#newGuide').onclick=()=>guideDlg();
+$('#gq').oninput=renderGuides;
+$('#copyPlan').onclick=async()=>{const txt='我的周末（'+S.city+'）\n'+Object.keys(DAYS).map(d=>DAYS[d]+'：'+(S.plan.filter(p=>p.day===d).map(p=>byId(p.id)).filter(Boolean).sort((a,b)=>a.start.localeCompare(b.start)).map(a=>a.start+' '+a.name+'（'+yuan(a.price)+'）').join('；')||'待定')).join('\n');
+ try{await navigator.clipboard.writeText(txt);toast('已复制，可直接发群里')}catch(e){openDlg(`<h2>复制行程</h2><textarea readonly>${esc(txt)}</textarea>`)}};
+addEventListener('hashchange',route);
+render();
+}
+</script>
+</body>
+</html>
